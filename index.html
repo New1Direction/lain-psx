@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="./assets/textures/icon.png" />
+    <link rel="preload" href="./assets/data/manifest.json" as="fetch" crossorigin />
+    <link rel="preload" href="./assets/textures/game_atlas.png" as="image" />
+    <title>Serial Experiments Lain (PS1) — Full English Web Edition</title>
+    <meta
+      name="description"
+      content="Play the complete 1998 PlayStation visual novel Serial Experiments Lain in your browser with full English subtitles, 1:1 PS1 3D Wired OS, PC controls, and optional Guided Mode."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://new1direction.github.io/lain-psx/" />
+    <meta property="og:title" content="Serial Experiments Lain (PS1) — Full English Web Edition" />
+    <meta
+      property="og:description"
+      content="Complete 1998 PS1 Wired visual novel in your browser — 1:1 3D ring UI, full English subtitles, PC keyboard/gamepad controls, and optional Guided Walkthrough."
+    />
+    <meta property="og:image" content="https://new1direction.github.io/lain-psx/assets/textures/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Serial Experiments Lain (PS1) — Full English Web Edition" />
+    <meta
+      name="twitter:description"
+      content="Play the complete 1998 PS1 Serial Experiments Lain in your browser with English subtitles and optional Guided Mode."
+    />
+    <meta name="twitter:image" content="https://new1direction.github.io/lain-psx/assets/textures/og-card.png" />
+    <script type="module" crossorigin src="./assets/index-DWwQMgsN.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/vendor-effect-DhIIHWrU.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-three-CME4j9vX.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Cc4R6SQ_.css">
+  </head>
+  <body>
+    <header class="header" id="header-bar">
+      <div class="nav-links" id="nav-links-container">
+        <button class="header-link" id="btn-guide" type="button" title="Guided Walkthrough (G)">guide</button>
+        <button class="header-link" id="btn-mute" type="button" title="Toggle Mute (M)">mute</button>
+        <button class="header-link" id="btn-fullscreen" type="button" title="Toggle Fullscreen (F)">fullscreen</button>
+        <button class="header-link" id="btn-options" type="button">options</button>
+        <button class="header-link" id="btn-controls" type="button" title="Controls (?)">controls</button>
+        <button id="dropdown-button" type="button" aria-label="Lain Emotes" title="Lain Emotes">
+          <img src="./assets/textures/down.svg" alt="" width="24" height="24" />
+        </button>
+      </div>
+    </header>
+
+    <div id="app">
+      <div id="game-container" class="scale-fit" tabindex="-1">
+        <div id="loading">LOADING WIRED OS...</div>
+        <video id="media" playsinline disablePictureInPicture preload="metadata"></video>
+        <div id="subtitle-container">
+          <p id="subtitle"></p>
+        </div>
+        <div id="autoplay-banner" class="autoplay-banner hidden">
+          <button id="btn-resume-media" type="button">
+            CLICK OR PRESS ANY KEY TO RESUME MEDIA / AUDIO
+          </button>
+        </div>
+      </div>
+      <div id="hint-bar" aria-live="polite"></div>
+    </div>
+
+    <div id="emote-wheel" class="wheel">
+      <div class="emote-slot" style="top: 10%; left: 50%" data-id="17">
+        <img src="./assets/textures/emote/Look Around.png" alt="Look Around" />
+      </div>
+      <div class="emote-slot" style="top: 25%; left: 70%" data-id="6">
+        <img src="./assets/textures/emote/Stretch 2.png" alt="Stretch" />
+      </div>
+      <div class="emote-slot" style="top: 50%; left: 88%" data-id="3">
+        <img src="./assets/textures/emote/Spin.png" alt="Spin" />
+      </div>
+      <div class="emote-slot" style="top: 70%; left: 70%" data-id="29">
+        <img src="./assets/textures/emote/Blush.png" alt="Blush" />
+      </div>
+      <div class="emote-slot" style="top: 75%; left: 50%" data-id="27">
+        <img src="./assets/textures/emote/Ponder.png" alt="Ponder" />
+      </div>
+      <div class="emote-slot" style="top: 70%; left: 30%" data-id="30">
+        <img src="./assets/textures/emote/Play With Hair.png" alt="Play With Hair" />
+      </div>
+      <div class="emote-slot" style="top: 50%; left: 15%" data-id="22">
+        <img src="./assets/textures/emote/Hug Self.png" alt="Hug Self" />
+      </div>
+      <div class="emote-slot" style="top: 25%; left: 30%" data-id="23">
+        <img src="./assets/textures/emote/Think.png" alt="Think" />
+      </div>
+    </div>
+
+    <div id="ui-root"></div>
+
+    <div id="options-modal" class="psx-modal hidden" role="dialog" aria-modal="true" aria-label="Options">
+      <div class="psx-modal-box">
+        <div class="psx-modal-header">
+          <span>OPTIONS</span>
+          <button id="btn-close-options" type="button" class="psx-close-btn">X</button>
+        </div>
+        <div class="psx-modal-body">
+          <div class="psx-row">
+            <label for="opt-display-scale">Display Scale</label>
+            <select id="opt-display-scale">
+              <option value="fit">Fit Window (4:3)</option>
+              <option value="1x">1x (800×600)</option>
+              <option value="1.25x">1.25x (1000×750)</option>
+              <option value="1.5x">1.5x (1200×900)</option>
+            </select>
+          </div>
+          <div class="psx-row">
+            <label for="opt-control-preset">Keyboard Preset</label>
+            <select id="opt-control-preset">
+              <option value="ps1">PS1 Classic (Arrows / X / Z / D)</option>
+              <option value="wasd">PC WASD (WASD / J / K / L)</option>
+            </select>
+          </div>
+          <div class="psx-row">
+            <label for="opt-hint-bar">Show Bottom Key Hints</label>
+            <input id="opt-hint-bar" type="checkbox" checked />
+          </div>
+          <hr class="psx-divider" />
+          <div class="psx-row">
+            <label for="opt-subtitles-enabled">English Subtitles (Default: EN)</label>
+            <input id="opt-subtitles-enabled" type="checkbox" checked />
+          </div>
+          <div class="psx-row">
+            <label for="opt-subtitles-lang">Subtitle Track</label>
+            <select id="opt-subtitles-lang">
+              <option value="en">English (.vtt)</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div class="psx-row">
+            <label for="opt-master-vol">Master Volume</label>
+            <div class="psx-slider-wrap">
+              <input id="opt-master-vol" type="range" min="0" max="1" step="0.05" />
+              <span id="val-master-vol" class="psx-vol-readout">80%</span>
+            </div>
+          </div>
+          <div class="psx-row">
+            <label for="opt-bgm-vol">BGM Volume</label>
+            <div class="psx-slider-wrap">
+              <input id="opt-bgm-vol" type="range" min="0" max="1" step="0.05" />
+              <span id="val-bgm-vol" class="psx-vol-readout">40%</span>
+            </div>
+          </div>
+          <div class="psx-row">
+            <label for="opt-voice-vol">Voice / Media Volume</label>
+            <div class="psx-slider-wrap">
+              <input id="opt-voice-vol" type="range" min="0" max="1" step="0.05" />
+              <span id="val-voice-vol" class="psx-vol-readout">90%</span>
+            </div>
+          </div>
+          <hr class="psx-divider" />
+          <div class="psx-actions">
+            <button id="btn-export-save" type="button" class="psx-btn">Export Save JSON</button>
+            <label class="psx-btn psx-file-label">
+              Import Save JSON
+              <input id="input-import-save" type="file" accept="application/json,.json" hidden />
+            </label>
+            <button id="btn-reset-save" type="button" class="psx-btn psx-btn-danger">Reset Save</button>
+          </div>
+          <div id="options-status" class="psx-status hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="controls-modal" class="psx-modal hidden" role="dialog" aria-modal="true" aria-label="Controls">
+      <div class="psx-modal-box">
+        <div class="psx-modal-header">
+          <span>CONTROLS</span>
+          <button id="btn-close-controls" type="button" class="psx-close-btn">X</button>
+        </div>
+        <div id="controls-list" class="psx-modal-body psx-controls-list"></div>
+      </div>
+    </div>
+
+    <aside id="guide-drawer" class="guide-drawer hidden" aria-label="Guided Walkthrough">
+      <div class="guide-header">
+        <span>WIRED GUIDE (OPTIONAL)</span>
+        <button id="btn-close-guide" type="button" class="psx-close-btn" title="Close Guide (G)">X</button>
+      </div>
+      <div class="guide-tabs" role="tablist">
+        <button id="guide-tab-walkthrough" type="button" class="guide-tab active">Walkthrough</button>
+        <button id="guide-tab-howto" type="button" class="guide-tab">How to Play</button>
+      </div>
+      <div id="guide-panel-walkthrough" class="guide-body">
+        <div id="guide-location" class="guide-location"></div>
+
+        <section class="guide-card">
+          <div class="guide-card-label">SELECTED NODE</div>
+          <pre id="guide-active-node" class="guide-pre"></pre>
+        </section>
+
+        <section class="guide-card guide-card-accent">
+          <div id="guide-next-phase" class="guide-card-label">NEXT OBJECTIVE</div>
+          <div id="guide-next-target" class="guide-target"></div>
+          <p id="guide-next-detail" class="guide-text"></p>
+          <p id="guide-next-direction" class="guide-direction"></p>
+        </section>
+
+        <section class="guide-card">
+          <div class="guide-card-label">PROGRESS</div>
+          <pre id="guide-progress-summary" class="guide-pre"></pre>
+          <label class="guide-spoiler-row">
+            <input id="guide-spoiler-toggle" type="checkbox" />
+            <span>Show Post-Game Spoilers</span>
+          </label>
+        </section>
+
+        <div id="guide-postgame-box" class="guide-card hidden">
+          <div class="guide-card-label">POST-GAME (TaK MEMORIES)</div>
+          <p id="guide-postgame-text" class="guide-text"></p>
+        </div>
+
+        <section class="guide-card">
+          <div class="guide-card-label">SSKn UPGRADES (0–7)</div>
+          <ul id="guide-list-sskn" class="guide-list"></ul>
+        </section>
+
+        <section class="guide-card">
+          <div class="guide-card-label">SITE B GATE PASSES (0–4)</div>
+          <ul id="guide-list-gate" class="guide-list"></ul>
+        </section>
+
+        <section class="guide-card">
+          <div class="guide-card-label">STORY ENDINGS (SITE B)</div>
+          <ul id="guide-list-endings" class="guide-list"></ul>
+        </section>
+
+        <section class="guide-card">
+          <div class="guide-card-label">POLYTAN PLUSH PARTS (OPTIONAL)</div>
+          <ul id="guide-list-polytan" class="guide-list"></ul>
+        </section>
+      </div>
+
+      <div id="guide-panel-howto" class="guide-body hidden">
+        <section class="guide-card">
+          <div class="guide-card-label">1. BLUE vs GRAY NODES</div>
+          <p class="guide-text">
+            <strong>Blue icons</strong> are unviewed files; <strong>Gray icons</strong> are viewed.
+            Inside Media Player, you MUST let the progress bar reach 100% before exiting—leaving early keeps a node blue!
+          </p>
+        </section>
+
+        <section class="guide-card">
+          <div class="guide-card-label">2. KEYWORD JUMPING (3 WORDS)</div>
+          <p class="guide-text">
+            Audio logs show <strong>3 keywords</strong> on the right. Press <strong>Right</strong> while inside an audio file to choose a word and confirm—you will jump directly to another node sharing that keyword.
+          </p>
+        </section>
+
+        <section class="guide-card">
+          <div class="guide-card-label">3. PROGRESSION (SITE A -&gt; SITE B)</div>
+          <p class="guide-text">
+            Collect <strong>SSkn01–04</strong> to bypass locked nodes and <strong>GaTE01–04</strong> on Site A.
+            Once all 4 Gate Passes are collected, press <strong>D / C</strong> (or <strong>L</strong> in WASD) to open the 3D Pause Menu and select <strong>Change</strong> to travel to <strong>Site B</strong> (13 levels, 4 endings).
+          </p>
+        </section>
+
+        <section class="guide-card">
+          <div class="guide-card-label">4. NODE FILE TYPES</div>
+          <ul class="guide-list">
+            <li class="guide-item"><span class="guide-mark">Cou</span><div class="guide-item-title">Touko Yonera counseling audio sessions</div></li>
+            <li class="guide-item"><span class="guide-mark">Dia</span><div class="guide-item-title">Doctor-patient psychiatric diagnosis audio</div></li>
+            <li class="guide-item"><span class="guide-mark">Lda</span><div class="guide-item-title">Lain's voice diary logs</div></li>
+            <li class="guide-item"><span class="guide-mark">Tda</span><div class="guide-item-title">Touko's audio diary logs</div></li>
+            <li class="guide-item"><span class="guide-mark">Dc</span><div class="guide-item-title">Full-motion video memory clips</div></li>
+            <li class="guide-item"><span class="guide-mark">SSkn</span><div class="guide-item-title">Mr. Recovery software upgrade</div></li>
+            <li class="guide-item"><span class="guide-mark">GaTE</span><div class="guide-item-title">Access pass key for Site B</div></li>
+            <li class="guide-item"><span class="guide-mark">P2</span><div class="guide-item-title">Polytan bear limb collectible</div></li>
+            <li class="guide-item"><span class="guide-mark">TaK</span><div class="guide-item-title">Post-game video unlocks after Endroll</div></li>
+          </ul>
+        </section>
+      </div>
+    </aside>
+
+  </body>
+</html>
